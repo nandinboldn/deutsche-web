@@ -18,6 +18,18 @@ dashboard to manage products, prices, and incoming orders.
   and delete products (including price, stock status, weight, shelf life, and both English and
   Mongolian text for each), and view/manage incoming orders.
 
+## Returning customers & new-order emails
+
+- **Automatic customer account.** When a store places its first order, the site remembers its
+  name, phone and address in a secure cookie on that device (about one year) and creates a record in
+  `data/customers.json`. There is no sign-up or password. On the next visit `/order` is pre-filled,
+  shows a "Welcome back" card with Edit / Switch store, and offers **"Load last order"** to repeat
+  the previous order in one tap. First-time customers can untick the "remember me" box.
+- **New-order email.** Set `ORDER_NOTIFY_TO` and the `SMTP_*` variables in `.env.local` (see
+  `.env.example`; for Gmail use an App password). Every order then sends an email to the team with
+  the store, phone, address, items and total. If sending fails the order is still saved and the
+  admin orders page shows a warning on that order. Without these variables nothing is sent.
+
 ## Getting started
 
 ```bash

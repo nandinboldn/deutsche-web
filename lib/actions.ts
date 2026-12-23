@@ -10,11 +10,18 @@ import {
   deleteProduct,
   addOrder,
   updateOrderStatus,
+  setOrderNotify,
+  getProducts,
+  createCustomer,
+  updateCustomer,
   Product,
   OrderItem,
   OrderStatus,
 } from "./data";
 import { SESSION_COOKIE, ADMIN_PASSWORD } from "./auth";
+import { CUSTOMER_COOKIE, CUSTOMER_COOKIE_MAX_AGE, getCurrentCustomer } from "./customer";
+import { sendNewOrderEmail } from "./mail";
+import { isValidPhone } from "./types";
 
 // ───────── Auth ─────────
 
@@ -91,35 +98,102 @@ export async function deleteProductAction(formData: FormData) {
 // ───────── Orders ─────────
 
 export async function submitOrderAction(formData: FormData) {
-  const itemsJson = String(formData.get("items") || "[]");
-  let items: OrderItem[] = [];
+  // 1. Items — only trust the product ids and quantities from the browser.
+  //    Name and price always come from the server-side catalogue, and products
+  //    that are out of stock or deleted are dropped.
+  let requested: { productId?: string; qty?: number }[] = [];
   try {
-    items = JSON.parse(itemsJson);
+    const parsed = JSON.parse(String(formData.get("items") || "[]"));
+    if (Array.isArray(parsed)) requested = parsed;
   } catch {
-    items = [];
+    requested = [];
   }
-  items = items.filter((i) => i.qty > 0);
+
+  const catalogue = new Map(getProducts().map((p) => [p.id, p]));
+  const items: OrderItem[] = [];
+  for (const line of requested) {
+    const product = line.productId ? catalogue.get(String(line.productId)) : undefined;
+    const qty = Math.min(Math.floor(Number(line.qty)), 9999);
+    if (!product || !product.inStock || !Number.isFinite(qty) || qty <= 0) continue;
+    items.push({ productId: product.id, name: product.name, qty, price: product.price });
+  }
 
   if (items.length === 0) {
     redirect("/order?error=empty");
   }
 
+  // 2. Contact details
+  const storeName = String(formData.get("storeName") || "").trim();
+  const phone = String(formData.get("phone") || "").trim();
+  const address = String(formData.get("address") || "").trim();
+  if (!storeName || !address || !isValidPhone(phone)) {
+    redirect("/order?error=details");
+  }
+
+  // 3. Customer account. Returning browsers are recognised by their cookie and
+  //    their saved details are refreshed with whatever was just submitted.
+  //    First-time customers get an account created automatically (unless they
+  //    untick "remember me"), so the next order is one tap.
+  const now = new Date().toISOString();
+  let customer = getCurrentCustomer();
+  const returning = Boolean(customer);
+  if (customer) {
+    updateCustomer(customer.id, { storeName, phone, address, lastOrderAt: now });
+  } else if (formData.get("remember") === "1") {
+    customer = {
+      id: randomUUID().slice(0, 8),
+      token: randomUUID() + randomUUID(),
+      storeName,
+      phone,
+      address,
+      createdAt: now,
+      lastOrderAt: now,
+    };
+    createCustomer(customer);
+    cookies().set(CUSTOMER_COOKIE, customer.token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: CUSTOMER_COOKIE_MAX_AGE,
+      path: "/",
+    });
+  }
+
+  // 4. Save the order
   const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   const order = {
     id: randomUUID().slice(0, 6).toUpperCase(),
-    createdAt: new Date().toISOString(),
-    storeName: String(formData.get("storeName") || ""),
+    createdAt: now,
+    storeName,
     contactName: String(formData.get("contactName") || ""),
-    phone: String(formData.get("phone") || ""),
-    address: String(formData.get("address") || ""),
-    notes: String(formData.get("notes") || ""),
+    phone,
+    address,
+    notes: String(formData.get("notes") || "").trim(),
     items,
     total,
     status: "pending" as OrderStatus,
+    customerId: customer?.id,
   };
   addOrder(order);
+
+  // 5. Tell the team. Failure is recorded on the order but never blocks the customer.
+  const mnNames = new Map(
+    [...catalogue.values()].map((p) => [p.id, p.nameMn || p.name])
+  );
+  const notify = await sendNewOrderEmail(
+    { ...order, items: items.map((i) => ({ ...i, name: mnNames.get(i.productId) || i.name })) },
+    returning
+  );
+  setOrderNotify(order.id, notify);
+
   revalidatePath("/admin/orders");
   redirect(`/order/confirmation?id=${order.id}`);
+}
+
+// "Not your store?" — forget this browser's customer account.
+export async function forgetCustomerAction() {
+  cookies().delete(CUSTOMER_COOKIE);
+  redirect("/order");
 }
 
 export async function updateOrderStatusAction(formData: FormData) {

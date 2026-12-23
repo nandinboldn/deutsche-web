@@ -1,16 +1,18 @@
 "use client";
 
-import { Product } from "@/lib/types";
+import { CustomerProfile, Product } from "@/lib/types";
 import OrderForm from "@/components/OrderForm";
 import { useLanguage } from "./LanguageProvider";
 import { t } from "@/lib/i18n";
 
 const PHONE = "+976 9911 2233";
 
-export default function OrderPageView({ products, initialProductId, hasError }: {
+export default function OrderPageView({ products, initialProductId, error, profile, lastOrder }: {
   products: Product[];
   initialProductId?: string;
-  hasError?: boolean;
+  error?: "empty" | "details";
+  profile?: CustomerProfile;
+  lastOrder?: { items: { productId: string; qty: number }[] };
 }) {
   const { lang } = useLanguage();
   return (
@@ -24,12 +26,13 @@ export default function OrderPageView({ products, initialProductId, hasError }: 
       </div>
 
       <div className="max-w-screen-xl mx-auto px-5 sm:px-12 lg:px-20 mb-10">
-        {/* <div className="section-label text-brand-green mb-4">{t(lang, "orderEyebrow")}</div> */}
+        <div className="section-label text-brand-green mb-4">{t(lang, "orderEyebrow")}</div>
         <h1 className="font-serif text-display-md text-charcoal leading-none">{t(lang, "orderTitle")}</h1>
-        {hasError && <p className="mt-4 text-sm text-muted-red">{t(lang, "orderErrorMsg")}</p>}
+        {error === "empty" && <p className="mt-4 text-sm text-muted-red">{t(lang, "orderErrorMsg")}</p>}
+        {error === "details" && <p className="mt-4 text-sm text-muted-red">{t(lang, "orderErrorDetails")}</p>}
       </div>
 
-      <OrderForm products={products} initialProductId={initialProductId} phone={PHONE} />
+      <OrderForm products={products} initialProductId={initialProductId} phone={PHONE} profile={profile} lastOrder={lastOrder} />
     </main>
   );
 }

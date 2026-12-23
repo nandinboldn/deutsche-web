@@ -53,6 +53,19 @@ export type OrderItem = {
 
 export type OrderStatus = "pending" | "confirmed" | "fulfilled" | "cancelled";
 
+// Result of the "new order" email to the bakery team.
+//   sent    – delivered to the SMTP server
+//   failed  – SMTP configured but sending failed (see server logs)
+//   skipped – SMTP not configured yet (nothing was attempted)
+export type NotifyStatus = "sent" | "failed" | "skipped";
+
+// What we remember about a returning customer's store. Safe to send to the browser.
+export type CustomerProfile = {
+  storeName: string;
+  phone: string;
+  address: string;
+};
+
 export type Order = {
   id: string;
   createdAt: string;
@@ -64,8 +77,19 @@ export type Order = {
   items: OrderItem[];
   total: number;
   status: OrderStatus;
+  customerId?: string;
+  notify?: NotifyStatus;
 };
 
 export function formatPrice(price: number): string {
   return price.toLocaleString("en-US") + "₮";
+}
+
+// Shared by the order form (client) and submitOrderAction (server) so both
+// agree on what a usable phone number is: at least 6 digits, nothing but
+// digits and common separators.
+export function isValidPhone(phone: string): boolean {
+  const trimmed = phone.trim();
+  if (!/^[+\d\s()-]+$/.test(trimmed)) return false;
+  return (trimmed.match(/\d/g) || []).length >= 6;
 }

@@ -529,7 +529,7 @@
   },
   {
     "id": "p23",
-    "nameMn": "Жимстхэн",
+    "nameMn": "Жимстэй давхраат",
     "name": "Berry Pastry Pack",
     "taglineMn": "",
     "tagline": "",
@@ -569,9 +569,9 @@
     "casePackMn": "",
     "tag": "",
     "tagMn": "",
-    "category": "belen",
-    "categoryMn": "Бэлэн хоол",
-    "categoryEn": "Ready Food",
+    "category": "naiin-boov",
+    "categoryMn": "",
+    "categoryEn": "",
     "image": "/pictures/AMB08049.jpg",
     "inStock": true
   },
@@ -1176,30 +1176,6 @@
     "inStock": false
   },
   {
-    "id": "p50",
-    "nameMn": "Круссант",
-    "name": "Croissant",
-    "taglineMn": "",
-    "tagline": "",
-    "descriptionMn": "",
-    "description": "",
-    "price": 0,
-    "unit": "per pack",
-    "unitMn": "ширхэгийн үнэ",
-    "weight": "300g",
-    "shelfLife": "",
-    "shelfLifeMn": "",
-    "casePack": "",
-    "casePackMn": "",
-    "tag": "",
-    "tagMn": "",
-    "category": "naiin-boov",
-    "categoryMn": "Нарийн боов",
-    "categoryEn": "Pastries",
-    "image": "",
-    "inStock": true
-  },
-  {
     "id": "p51",
     "nameMn": "Илч жигнэмэг",
     "name": "Ilch Cookies",
@@ -1221,7 +1197,7 @@
     "categoryMn": "Жигнэмэг",
     "categoryEn": "Cookies",
     "image": "",
-    "inStock": true
+    "inStock": false
   },
   {
     "id": "p52",
@@ -1317,7 +1293,7 @@
     "categoryMn": "Жигнэмэг",
     "categoryEn": "Cookies",
     "image": "",
-    "inStock": true
+    "inStock": false
   },
   {
     "id": "p57",
@@ -1485,7 +1461,7 @@
     "categoryMn": "Талх",
     "categoryEn": "Bread",
     "image": "/pictures/fitbread.png",
-    "inStock": true
+    "inStock": false
   },
   {
     "id": "p64",
@@ -1606,5 +1582,77 @@
     "categoryEn": "Bread",
     "image": "",
     "inStock": false
+  },
+  {
+    "id": "0d77c095-7720-44c4-a6c8-8177242f03f0",
+    "name": "Fried dough with onion",
+    "tagline": "Fried dough with onion",
+    "description": "",
+    "price": 5500,
+    "unit": "per case",
+    "weight": "600гр",
+    "shelfLife": "7",
+    "casePack": "",
+    "tag": "Fried dough with onion",
+    "image": "/pictures/AMB08063.jpg",
+    "inStock": true,
+    "category": "naiin-boov",
+    "categoryMn": "Нарийн боов",
+    "categoryEn": "Pastries",
+    "nameMn": "Сонгинотой боорцог",
+    "taglineMn": "",
+    "descriptionMn": "",
+    "tagMn": "",
+    "shelfLifeMn": "7",
+    "casePackMn": "",
+    "unitMn": "хайрцагт"
+  },
+  {
+    "id": "d8e7f000-bbc0-449d-8189-575ae708c000",
+    "name": "Twin-pack of mixed loaves",
+    "tagline": "",
+    "description": "",
+    "price": 3050,
+    "unit": "per case",
+    "weight": "600гр",
+    "shelfLife": "",
+    "casePack": "",
+    "tag": "",
+    "image": "/pictures/AMB08149.jpg",
+    "inStock": true,
+    "category": "talh",
+    "categoryMn": "",
+    "categoryEn": "",
+    "nameMn": "Хос Дойче ",
+    "taglineMn": "Улаанбуудайн, хөх тариан холимог хос талх",
+    "descriptionMn": "",
+    "tagMn": "",
+    "shelfLifeMn": "",
+    "casePackMn": "",
+    "unitMn": "хайрцагт"
+  },
+  {
+    "id": "27bb3421-f35a-4d7a-b406-a9fa7b91d216",
+    "name": "Huch",
+    "tagline": "",
+    "description": "",
+    "price": 2850,
+    "unit": "per case",
+    "weight": "400гр",
+    "shelfLife": "",
+    "casePack": "",
+    "tag": "",
+    "image": "/pictures/AMB08175.jpg",
+    "inStock": true,
+    "category": "talh",
+    "categoryMn": "",
+    "categoryEn": "",
+    "nameMn": "Хүч",
+    "taglineMn": "Хөх тариан холимог талх",
+    "descriptionMn": "",
+    "tagMn": "",
+    "shelfLifeMn": "",
+    "casePackMn": "",
+    "unitMn": "хайрцагт"
   }
 ]

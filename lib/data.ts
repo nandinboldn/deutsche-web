@@ -3,7 +3,7 @@
 
 import fs from "fs";
 import path from "path";
-import { Product, Order, OrderStatus } from "./types";
+import { Product, Order, OrderStatus, NotifyStatus } from "./types";
 
 export { formatPrice } from "./types";
 export type { Product, Order, OrderItem, OrderStatus } from "./types";
@@ -11,6 +11,7 @@ export type { Product, Order, OrderItem, OrderStatus } from "./types";
 const dataDir = path.join(process.cwd(), "data");
 const productsFile = path.join(dataDir, "products.json");
 const ordersFile = path.join(dataDir, "orders.json");
+const customersFile = path.join(dataDir, "customers.json");
 
 function readJSON<T>(file: string, fallback: T): T {
   try {
@@ -91,6 +92,58 @@ export function updateOrderStatus(id: string, status: OrderStatus) {
   writeJSON(ordersFile, orders);
 }
 
+export function setOrderNotify(id: string, notify: NotifyStatus) {
+  const orders = readJSON<Order[]>(ordersFile, []);
+  const idx = orders.findIndex((o) => o.id === id);
+  if (idx === -1) return;
+  orders[idx].notify = notify;
+  writeJSON(ordersFile, orders);
+}
+
+export function getLastOrderForCustomer(customerId: string): Order | undefined {
+  // getOrders() is already sorted newest first.
+  return getOrders().find((o) => o.customerId === customerId);
+}
+
 export function getPendingOrderCount(): number {
   return getOrders().filter((o) => o.status === "pending").length;
+}
+
+// ───────── Customers ─────────
+// A customer record is created automatically with the first order and is tied
+// to one browser through a random token kept in a long-lived cookie. There is
+// no password: the token *is* the login. The record only holds what the order
+// form already asks for (store name, phone, address).
+
+export type CustomerRecord = {
+  id: string;
+  token: string;
+  storeName: string;
+  phone: string;
+  address: string;
+  createdAt: string;
+  lastOrderAt?: string;
+};
+
+function getCustomers(): CustomerRecord[] {
+  return readJSON<CustomerRecord[]>(customersFile, []);
+}
+
+export function getCustomerByToken(token: string): CustomerRecord | undefined {
+  if (!token) return undefined;
+  return getCustomers().find((c) => c.token === token);
+}
+
+export function createCustomer(customer: CustomerRecord) {
+  const customers = getCustomers();
+  customers.push(customer);
+  writeJSON(customersFile, customers);
+}
+
+export function updateCustomer(id: string, updates: Partial<CustomerRecord>) {
+  const customers = getCustomers();
+  const idx = customers.findIndex((c) => c.id === id);
+  if (idx === -1) return;
+  customers[idx] = { ...customers[idx], ...updates };
+  writeJSON(customersFile, customers);
 }

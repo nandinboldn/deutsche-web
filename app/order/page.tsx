@@ -1,4 +1,5 @@
-import { getInStockProducts } from "@/lib/data";
+import { getInStockProducts, getLastOrderForCustomer } from "@/lib/data";
+import { getCurrentCustomer } from "@/lib/customer";
 import OrderPageView from "@/components/OrderPageView";
 
 export default function OrderPage({
@@ -8,11 +9,26 @@ export default function OrderPage({
 }) {
   const products = getInStockProducts();
 
+  // Returning customer (recognised by cookie): pre-fill the form and offer to
+  // repeat their last order. Only plain, non-secret fields go to the browser.
+  const customer = getCurrentCustomer();
+  const lastOrder = customer ? getLastOrderForCustomer(customer.id) : undefined;
+
   return (
     <OrderPageView
       products={products}
       initialProductId={searchParams.product}
-      hasError={searchParams.error === "empty"}
+      error={searchParams.error === "empty" || searchParams.error === "details" ? searchParams.error : undefined}
+      profile={
+        customer
+          ? { storeName: customer.storeName, phone: customer.phone, address: customer.address }
+          : undefined
+      }
+      lastOrder={
+        lastOrder
+          ? { items: lastOrder.items.map((i) => ({ productId: i.productId, qty: i.qty })) }
+          : undefined
+      }
     />
   );
 }

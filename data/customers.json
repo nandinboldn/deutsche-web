@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ca17884d",
+    "token": "674565e9-da75-4932-8624-298df2471382b4932fcb-42be-4c38-80ca-68808bf86499",
+    "storeName": "test",
+    "phone": "99220456",
+    "address": "9234",
+    "createdAt": "2026-12-22T09:09:15.247Z",
+    "lastOrderAt": "2026-12-22T09:09:15.247Z"
+  },
+  {
+    "id": "da0b511a",
+    "token": "901d8cc8-7f0c-404e-bb5a-5a33cb4d79cfc27a8490-9f14-4244-946f-dd383b04a3d0",
+    "storeName": "Testing",
+    "phone": "99112045",
+    "address": "asdafafafda",
+    "createdAt": "2026-12-22T09:16:08.210Z",
+    "lastOrderAt": "2026-12-22T10:18:03.064Z"
+  }
+]

@@ -33,6 +33,11 @@ export default function AdminOrdersPage() {
                     <div className="text-xs text-ink/30 mt-0.5">
                       {new Date(o.createdAt).toLocaleString()}
                     </div>
+                    {o.notify === "failed" && (
+                      <div className="text-xs text-red-600 mt-1">
+                        ⚠ Email мэдэгдэл илгээгдээгүй — сервер дээрх logs-ийг шалгана уу
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-serif font-bold text-lg">{formatPrice(o.total)}</span>

@@ -1,7 +1,9 @@
 import { getProducts } from "@/lib/data";
 import HomeView from "@/components/HomeView";
 
-export default function HomePage() {
-  const products = getProducts();
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const products = await getProducts();
   return <HomeView products={products} />;
 }

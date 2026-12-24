@@ -2,8 +2,10 @@ import { getProducts } from "@/lib/data";
 import AdminNav from "@/components/AdminNav";
 import AdminProductsView from "@/components/AdminProductsView";
 
-export default function AdminProductsPage() {
-  const products = getProducts();
+export const dynamic = "force-dynamic";
+
+export default async function AdminProductsPage() {
+  const products = await getProducts();
 
   return (
     <main className="min-h-screen">

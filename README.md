@@ -113,3 +113,20 @@ components/
   Carousel.tsx, ProductCard.tsx, OrderForm.tsx, etc.    → translated UI pieces
 data/                      → products.json (now with *Mn fields), orders.json
 ```
+
+
+## Deploying on Vercel (database)
+
+Vercel's file system is **read-only**, so the `data/*.json` files can't be written there
+(symptom: `EROFS: read-only file system, open '/var/task/data/customers.json'` when an order is placed).
+On Vercel the site stores everything in Redis instead:
+
+1. Vercel dashboard → your project → **Storage** → **Create Database** → **Upstash for Redis** (free plan) → connect it to the project (all environments).
+2. Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` work too).
+3. In **Settings → Environment Variables** also set `ADMIN_PASSWORD`, `ORDER_NOTIFY_TO`, `SMTP_*`, `SITE_URL` (see `.env.example`).
+4. **Redeploy** (env changes only apply to new deployments).
+
+Notes
+- The JSON files in `data/` are only the *starting data*. As soon as something is saved (a product edited, an order placed) the Redis copy is used and editing the JSON file in git no longer changes it — use the admin panel.
+- On your own computer (no Redis variables) nothing changes: data stays in `./data`.
+- Backup: the Upstash dashboard (Data Browser) shows the keys `deutsche:products`, `deutsche:orders`, `deutsche:customers`.

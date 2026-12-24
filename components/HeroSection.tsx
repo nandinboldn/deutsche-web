@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 
 // const HERO_IMAGE = "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1920&q=90";
-const HERO_IMAGE = "/pictures/img1.jpg"
+const HERO_IMAGE = "/pictures/img1.png"
 
 export default function HeroSection() {
   const { lang } = useLanguage();

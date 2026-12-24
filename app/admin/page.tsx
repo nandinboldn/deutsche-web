@@ -2,9 +2,11 @@ import { getProducts, getOrders, formatPrice } from "@/lib/data";
 import AdminNav from "@/components/AdminNav";
 import StatusBadge from "@/components/StatusBadge";
 
-export default function AdminDashboard() {
-  const products = getProducts();
-  const orders = getOrders();
+export const dynamic = "force-dynamic";
+
+export default async function AdminDashboard() {
+  const products = await getProducts();
+  const orders = await getOrders();
   const pending = orders.filter((o) => o.status === "pending").length;
   const recent = orders.slice(0, 5);
 

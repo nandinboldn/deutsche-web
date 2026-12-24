@@ -6,7 +6,9 @@ export const metadata = {
   description: "Deutsche Bäckerei-н бүрэн бүтээгдэхүүний жагсаалт.",
 };
 
-export default function ProductsPage() {
-  const products = getProducts();
+export const dynamic = "force-dynamic";
+
+export default async function ProductsPage() {
+  const products = await getProducts();
   return <ProductsCatalogue products={products} />;
 }

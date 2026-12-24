@@ -5,8 +5,10 @@ import StatusBadge from "@/components/StatusBadge";
 
 const STATUSES: OrderStatus[] = ["pending", "confirmed", "fulfilled", "cancelled"];
 
-export default function AdminOrdersPage() {
-  const orders = getOrders();
+export const dynamic = "force-dynamic";
+
+export default async function AdminOrdersPage() {
+  const orders = await getOrders();
 
   return (
     <main className="min-h-screen">

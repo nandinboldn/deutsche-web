@@ -74,7 +74,7 @@ function readProductForm(formData: FormData): Omit<Product, "id"> {
 
 export async function createProductAction(formData: FormData) {
   const product: Product = { id: randomUUID(), ...readProductForm(formData) };
-  addProduct(product);
+  await addProduct(product);
   revalidatePath("/");
   revalidatePath("/admin/products");
   redirect("/admin/products");
@@ -82,7 +82,7 @@ export async function createProductAction(formData: FormData) {
 
 export async function updateProductAction(formData: FormData) {
   const id = String(formData.get("id"));
-  updateProduct(id, readProductForm(formData));
+  await updateProduct(id, readProductForm(formData));
   revalidatePath("/");
   revalidatePath("/admin/products");
   redirect("/admin/products");
@@ -90,7 +90,7 @@ export async function updateProductAction(formData: FormData) {
 
 export async function deleteProductAction(formData: FormData) {
   const id = String(formData.get("id"));
-  deleteProduct(id);
+  await deleteProduct(id);
   revalidatePath("/");
   revalidatePath("/admin/products");
 }
@@ -109,7 +109,7 @@ export async function submitOrderAction(formData: FormData) {
     requested = [];
   }
 
-  const catalogue = new Map(getProducts().map((p) => [p.id, p]));
+  const catalogue = new Map((await getProducts()).map((p) => [p.id, p]));
   const items: OrderItem[] = [];
   for (const line of requested) {
     const product = line.productId ? catalogue.get(String(line.productId)) : undefined;
@@ -135,10 +135,10 @@ export async function submitOrderAction(formData: FormData) {
   //    First-time customers get an account created automatically (unless they
   //    untick "remember me"), so the next order is one tap.
   const now = new Date().toISOString();
-  let customer = getCurrentCustomer();
+  let customer = await getCurrentCustomer();
   const returning = Boolean(customer);
   if (customer) {
-    updateCustomer(customer.id, { storeName, phone, address, lastOrderAt: now });
+    await updateCustomer(customer.id, { storeName, phone, address, lastOrderAt: now });
   } else if (formData.get("remember") === "1") {
     customer = {
       id: randomUUID().slice(0, 8),
@@ -149,7 +149,7 @@ export async function submitOrderAction(formData: FormData) {
       createdAt: now,
       lastOrderAt: now,
     };
-    createCustomer(customer);
+    await createCustomer(customer);
     cookies().set(CUSTOMER_COOKIE, customer.token, {
       httpOnly: true,
       sameSite: "lax",
@@ -174,7 +174,7 @@ export async function submitOrderAction(formData: FormData) {
     status: "pending" as OrderStatus,
     customerId: customer?.id,
   };
-  addOrder(order);
+  await addOrder(order);
 
   // 5. Tell the team. Failure is recorded on the order but never blocks the customer.
   const mnNames = new Map(
@@ -184,7 +184,7 @@ export async function submitOrderAction(formData: FormData) {
     { ...order, items: items.map((i) => ({ ...i, name: mnNames.get(i.productId) || i.name })) },
     returning
   );
-  setOrderNotify(order.id, notify);
+  await setOrderNotify(order.id, notify);
 
   revalidatePath("/admin/orders");
   redirect(`/order/confirmation?id=${order.id}`);
@@ -199,6 +199,6 @@ export async function forgetCustomerAction() {
 export async function updateOrderStatusAction(formData: FormData) {
   const id = String(formData.get("id"));
   const status = String(formData.get("status")) as OrderStatus;
-  updateOrderStatus(id, status);
+  await updateOrderStatus(id, status);
   revalidatePath("/admin/orders");
 }
